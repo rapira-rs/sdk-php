@@ -7,8 +7,8 @@ on:  # yamllint disable-line rule:truthy
     branches:
       - 1.x
     paths:
-      - 'src/**'
-      - 'tests/**'
+      - 'packages/*/src/**'
+      - 'packages/*/tests/**'
       - 'infection.json'
       - 'testo.php'
       - 'composer.json'
@@ -18,13 +18,16 @@ on:  # yamllint disable-line rule:truthy
     branches:
       - 1.x
     paths:
-      - 'src/**'
-      - 'tests/**'
+      - 'packages/*/src/**'
+      - 'packages/*/tests/**'
       - 'infection.json'
       - 'testo.php'
       - 'composer.json'
       - 'composer.lock'
       - '.github/workflows/infection.yml'
+
+permissions:
+  contents: read
 
 jobs:
   infection:
@@ -48,6 +51,8 @@ jobs:
     steps:
       - name: 📦 Check out the codebase
         uses: actions/checkout@v6
+        with:
+          persist-credentials: false
 
       - name: 🛠️ Setup PHP
         uses: shivammathur/setup-php@v2
@@ -63,3 +68,5 @@ jobs:
 
       - name: 🧬 Run Infection
         run: composer infect:ci
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
