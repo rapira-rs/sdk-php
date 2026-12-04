@@ -22,6 +22,10 @@ on:  # yamllint disable-line rule:truthy
 
 name: 📦 Split publish
 
+# Pushes go to the mirrors with RELEASE_TOKEN; the workflow token only reads this repository.
+permissions:
+  contents: read
+
 concurrency:
   group: split-publish-${{ github.ref }}
   cancel-in-progress: false
@@ -37,6 +41,7 @@ jobs:
       - name: ⤵ Checkout monorepo (full history)
         uses: actions/checkout@v7
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: 🧮 Diff the version manifest into a split matrix
@@ -94,6 +99,7 @@ jobs:
       - name: ⤵ Checkout monorepo (full history)
         uses: actions/checkout@v7
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: 🚀 Push subtree to rapira-rs/${{ matrix.repository }}
