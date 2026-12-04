@@ -61,5 +61,9 @@ jobs:
         with:
           dependency-versions: ${{ matrix.dependencies }}
 
+      # Infection is isolated in vendor-bin/infection via bamarni/composer-bin-plugin.
+      - name: 📥 Install Infection
+        run: composer bin infection install --no-interaction --no-progress
+
       - name: 🧬 Run Infection
         run: composer infect:ci

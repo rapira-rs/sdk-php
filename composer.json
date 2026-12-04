@@ -35,14 +35,12 @@
         "rapira/testing": "^0.1.8"
     },
     "require-dev": {
+        "bamarni/composer-bin-plugin": "^1.8",
         "buggregator/trap": "^1.16.1",
         "httpsoft/http-message": "^1.1.6",
-        "infection/infection": "^0.35.6",
         "llm/skills": "^1.14",
-        "spiral/code-style": "^2.3.1",
         "testo/bridge-infection": "^0.1.9",
-        "testo/testo": "^0.10.55",
-        "vimeo/psalm": "^7"
+        "testo/testo": "^0.10.55"
     },
     "minimum-stability": "dev",
     "prefer-stable": true,
@@ -70,20 +68,27 @@
     "config": {
         "sort-packages": true,
         "allow-plugins": {
-            "infection/extension-installer": true,
+            "bamarni/composer-bin-plugin": true,
             "llm/skills": true
         }
     },
+    "extra": {
+        "bamarni-bin": {
+            "bin-links": true,
+            "forward-command": false,
+            "target-directory": "vendor-bin"
+        }
+    },
     "scripts": {
-        "cs:diff": "php-cs-fixer fix --dry-run -v --diff",
-        "cs:fix": "php-cs-fixer fix -v",
+        "cs:diff": "php-cs-fixer fix --dry-run -v --diff --config=vendor-bin/code-style/.php-cs-fixer.dist.php",
+        "cs:fix": "php-cs-fixer fix -v --config=vendor-bin/code-style/.php-cs-fixer.dist.php",
         "infect": "infection --configuration=infection.json --threads=max",
         "infect:ci": [
             "infection --ansi --configuration=infection.json --logger-github --threads=max --show-mutations=0"
         ],
-        "psalm": "psalm",
-        "psalm:baseline": "psalm --set-baseline=psalm-baseline.xml",
-        "psalm:ci": "psalm --output-format=github --shepherd --show-info=false --stats --threads=4",
+        "psalm": "psalm -c vendor-bin/psalm/psalm.xml",
+        "psalm:baseline": "psalm -c vendor-bin/psalm/psalm.xml --set-baseline=vendor-bin/psalm/psalm-baseline.xml",
+        "psalm:ci": "psalm -c vendor-bin/psalm/psalm.xml --output-format=github --shepherd --show-info=false --stats --threads=4",
         "test": [
             "testo"
         ],
