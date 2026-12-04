@@ -22,8 +22,13 @@ jobs:
   testing:
     timeout-minutes: 10
     runs-on: ${{ matrix.os }}
+    # id-token: the coverage leg uploads to Codecov over OIDC, without a stored token.
+    permissions:
+      contents: read
+      id-token: write
     env:
       COMPOSER_ROOT_VERSION: '1.x-dev'
+      COVERAGE: ${{ matrix.os == 'ubuntu-latest' && matrix.php-version == '8.4' }}
     strategy:
       fail-fast: false
       matrix:
@@ -49,6 +54,7 @@ jobs:
           php-version: ${{ matrix.php-version }}
           extensions: sockets
           ini-values: error_reporting=E_ALL
+          coverage: ${{ env.COVERAGE == 'true' && 'pcov' || 'none' }}
 
       - name: 🤖 Validate composer.json and composer.lock
         run: composer validate --ansi --strict
@@ -68,6 +74,22 @@ jobs:
           restore-keys: dload-registry-
 
       - name: 🧪 Run tests
+        if: env.COVERAGE != 'true'
         run: composer test
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: 🧪 Run tests with coverage
+        if: env.COVERAGE == 'true'
+        run: composer test -- --coverage --coverage-clover=runtime/clover.xml
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # OIDC is unavailable to pull requests from forks; those upload tokenless.
+      - name: 📤 Upload coverage to Codecov
+        if: env.COVERAGE == 'true'
+        uses: codecov/codecov-action@v7
+        with:
+          files: runtime/clover.xml
+          use_oidc: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
+          fail_ci_if_error: false
