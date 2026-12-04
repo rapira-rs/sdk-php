@@ -1,6 +1,20 @@
+<p align="center">
+    <a href="https://rapira.rs"><picture>
+        <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rapira-rs/.github/main/resources/logo-bg-dark.svg">
+        <img alt="Rapira" src="https://raw.githubusercontent.com/rapira-rs/.github/main/resources/logo-bg-light.svg" style="width: 4in; display: block">
+    </picture></a>
+</p>
+
+<p align="center">PHP SDK for the Rapira application server</p>
+
 <div align="center">
 
-# Rapira SDK
+[![Documentation](https://img.shields.io/badge/Documentation-blue?style=for-the-badge&logo=gitbook&logoColor=white)](https://rapira.rs/docs/)
+[![Sponsor](https://img.shields.io/static/v1?style=for-the-badge&label=&message=Sponsor&logo=githubsponsors&logoColor=white&color=%23EA4AAA)](https://rapira.rs/sponsor/)
+
+[![Psalm Level](https://shepherd.dev/github/rapira-rs/sdk-php/level.svg)](https://shepherd.dev/github/rapira-rs/sdk-php)
+[![Type Coverage](https://shepherd.dev/github/rapira-rs/sdk-php/coverage.svg)](https://shepherd.dev/github/rapira-rs/sdk-php)
+[![Codecov](https://codecov.io/gh/rapira-rs/sdk-php/branch/1.x/graph/badge.svg)](https://app.codecov.io/gh/rapira-rs/sdk-php/tree/1.x)
 
 </div>
 
@@ -18,80 +32,22 @@ its own package under `packages/*`, split out to a dedicated repository and inst
 | [`rapira/http`](packages/http) | `Rapira\Sdk\Http` | PSR-7 server-request factories for every Rapira run mode (SAPI and dispatcher). |
 | [`rapira/testing`](packages/testing) | `Rapira\Sdk\Testing` | Provisions the `rapira` binary for a suite and runs a live `rapira serve` process around your test cases, so tests exercise the app over a real socket. Ships a [Testo](https://github.com/php-testo/testo) adapter. |
 
-## Installation
+## Get Started
 
-Install whichever package you need, e.g. the testing utilities:
+### Installation
+
+Install whichever package you need:
 
 ```bash
+composer require rapira/http
 composer require --dev rapira/testing
 ```
 
-[![PHP](https://img.shields.io/packagist/php-v/rapira/testing.svg?style=flat-square&logo=php)](https://packagist.org/packages/rapira/testing)
-[![Latest Version on Packagist](https://img.shields.io/packagist/v/rapira/testing.svg?style=flat-square&logo=packagist)](https://packagist.org/packages/rapira/testing)
-[![License](https://img.shields.io/packagist/l/rapira/testing.svg?style=flat-square)](LICENSE.md)
-[![Total Downloads](https://img.shields.io/packagist/dt/rapira/testing.svg?style=flat-square)](https://packagist.org/packages/rapira/testing/stats)
+Usage of each package is described in its own README: [`rapira/http`](packages/http/README.md),
+[`rapira/testing`](packages/testing/README.md).
 
-The `rapira` binary itself is downloaded on demand via [dload](https://github.com/php-internal/dload) the
-first time a suite that needs it runs. Your project must have a `dload.xml` describing where to fetch it
-from (see the `dload-fetch-tool` skill or the dload documentation for how to register a software alias).
+## Contributing
 
-## Usage with Testo
-
-### 1. Provision the binary for a suite
-
-Attach `RunRapiraPlugin` to the suite in `testo.php`. It downloads the `rapira` binary (once, if missing)
-and binds the application directory the server will run from.
-
-```php
-use Rapira\Sdk\Testing\Testo\RunRapiraPlugin;
-use Testo\Application\Config\ApplicationConfig;
-use Testo\Application\Config\Plugin\SuitePlugins;
-use Testo\Application\Config\SuiteConfig;
-
-return new ApplicationConfig(
-    src: ['src'],
-    suites: [
-        new SuiteConfig(
-            name: 'Integration',
-            location: ['tests/Integration'],
-            plugins: SuitePlugins::with(new RunRapiraPlugin(
-                binary: __DIR__ . '/runtime/bin/rapira',
-                workingDirectory: __DIR__ . '/tests/Integration/App',
-                projectRoot: __DIR__,
-            )),
-        ),
-    ],
-);
-```
-
-### 2. Run the server around a test case
-
-Annotate a test case with `#[RunRapira]`. Testo starts `rapira serve` before the case's tests and stops it
-afterwards.
-
-```php
-use Rapira\Sdk\Common\Mode;
-use Rapira\Sdk\Testing\Testo\Attribute\RunRapira;
-use Testo\Attribute\Test;
-
-#[RunRapira(mode: Mode::Worker, worker: 'worker.php', address: '127.0.0.1:8080')]
-final class WorkerTest
-{
-    #[Test]
-    public function respondsToRequests(): void
-    {
-        $response = file_get_contents('http://127.0.0.1:8080/');
-
-        // ...assertions on $response
-    }
-}
-```
-
-`RunRapira` options:
-
-| Option          | Default              | Description                                                      |
-|-----------------|-----------------------|--------------------------------------------------------------------|
-| `mode`          | `Mode::Worker`        | Run mode passed as `--mode` (`classic`, `worker`, or `dispatcher`). |
-| `worker`        | `'worker.php'`        | Entrypoint script, absolute or relative to the working directory.  |
-| `address`       | `'127.0.0.1:8080'`    | Listen address (`host:port`, `:port`, or `unix:<path>`).            |
-| `readyTimeout`  | `5.0`                 | Seconds to wait for the server to accept connections.              |
+Issues and pull requests for every package go to this repository; the package mirrors
+([`rapira-rs/http-php`](https://github.com/rapira-rs/http-php), [`rapira-rs/testing-php`](https://github.com/rapira-rs/testing-php))
+are read-only.
