@@ -4,8 +4,6 @@ name: 🧹 Quality
 
 on:  # yamllint disable-line rule:truthy
   pull_request:
-    branches:
-      - 1.x
   push:
     branches:
       - 1.x
@@ -14,8 +12,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   psalm:
@@ -26,7 +24,7 @@ jobs:
       COMPOSER_ROOT_VERSION: '1.x-dev'
     steps:
       - name: 📦 Check out the codebase
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           persist-credentials: false
 
@@ -38,7 +36,7 @@ jobs:
           coverage: none
 
       - name: 📥 Install dependencies with composer
-        uses: ramsey/composer-install@v3
+        uses: ramsey/composer-install@v4
 
       # Psalm is isolated in vendor-bin/psalm via bamarni/composer-bin-plugin.
       - name: 📥 Install Psalm
