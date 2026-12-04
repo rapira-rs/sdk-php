@@ -10,10 +10,8 @@
     xsi:schemaLocation="https://getpsalm.org/schema/config vendor/vimeo/psalm/config.xsd"
     errorLevel="1"
     resolveFromConfigFile="false"
-    findUnusedBaselineEntry="false"
     findUnusedCode="false"
     phpVersion="8.4"
-    errorBaseline="vendor-bin/psalm/psalm-baseline.xml"
 >
     <projectFiles>
         <directory name="packages/http/src"/>
@@ -23,6 +21,10 @@
             <directory name="packages/*/tests"/>
         </ignoreFiles>
     </projectFiles>
+    <issueHandlers>
+        <!-- Making public classes final would break BC for users who extend them -->
+        <ClassMustBeFinal errorLevel="suppress" />
+    </issueHandlers>
     <forbiddenFunctions>
         <function name="dd"/>
         <function name="exit"/>
