@@ -32,7 +32,7 @@
     "require": {
         "php": ">=8.4",
         "rapira/http": "^0.1.7",
-        "rapira/testing": "^0.1.9"
+        "rapira/testing": "^0.1.10"
     },
     "require-dev": {
         "bamarni/composer-bin-plugin": "^1.8",
