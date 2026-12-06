@@ -1,0 +1,10 @@
+# Exclude development and test files from `composer archive` unless re-included below.
+* export-ignore
+
+/composer.json  -export-ignore
+/README.md      -export-ignore
+/CHANGELOG.md   -export-ignore
+/LICENSE.md     -export-ignore
+/_register.php  -export-ignore
+/src            -export-ignore
+/src/**         -export-ignore

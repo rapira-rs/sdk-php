@@ -3,6 +3,7 @@
     "source": {
         "directories": [
             "packages/http/src",
+            "packages/opentelemetry/src",
             "packages/testing/src"
         ]
     },
