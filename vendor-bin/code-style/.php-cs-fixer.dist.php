@@ -8,6 +8,8 @@ require_once __DIR__ . '/vendor/autoload.php';
 return \Spiral\CodeStyle\Builder::create()
     ->include(__DIR__ . '/../../packages/http/src')
     ->include(__DIR__ . '/../../packages/http/tests')
+    ->include(__DIR__ . '/../../packages/opentelemetry/src')
+    ->include(__DIR__ . '/../../packages/opentelemetry/tests')
     ->include(__DIR__ . '/../../packages/testing/src')
     ->include(__DIR__ . '/../../packages/testing/tests')
     ->include(__FILE__)

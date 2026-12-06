@@ -32,6 +32,7 @@
     "require": {
         "php": ">=8.4",
         "rapira/http": "^0.1.7",
+        "rapira/opentelemetry": "^0.1.0",
         "rapira/testing": "^0.1.10"
     },
     "require-dev": {
@@ -52,6 +53,7 @@
                 "symlink": true,
                 "versions": {
                     "rapira/http": "0.1.x-dev",
+                    "rapira/opentelemetry": "0.1.x-dev",
                     "rapira/testing": "0.1.x-dev"
                 }
             }
@@ -61,6 +63,7 @@
         "psr-4": {
             "Rapira\\Sdk\\Tests\\": [
                 "packages/http/tests",
+                "packages/opentelemetry/tests",
                 "packages/testing/tests"
             ]
         }
@@ -69,7 +72,9 @@
         "sort-packages": true,
         "allow-plugins": {
             "bamarni/composer-bin-plugin": true,
-            "llm/skills": true
+            "llm/skills": true,
+            "php-http/discovery": false,
+            "tbachert/spi": true
         }
     },
     "extra": {
@@ -92,6 +97,6 @@
         "test": [
             "testo"
         ],
-        "test:unit": "vendor/bin/testo --suite=\"Http: Unit\""
+        "test:unit": "vendor/bin/testo --suite=\"Http: Unit\" --suite=\"OpenTelemetry: Unit\""
     }
 }
