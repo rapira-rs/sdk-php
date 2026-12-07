@@ -50,8 +50,31 @@ Configure `[http.pool.env]` or `[grpc.pool.env]` in `rapira.toml` so PHP workers
 OTEL_PHP_AUTOLOAD_ENABLED = "true"
 OTEL_TRACES_EXPORTER = "rapira"
 OTEL_PHP_TRACES_PROCESSOR = "simple"
+OTEL_PROPAGATORS = "tracecontext,baggage"
+OTEL_TRACES_SAMPLER = "parentbased_always_on"
 OTEL_METRICS_EXPORTER = "none"
 OTEL_LOGS_EXPORTER = "none"
+```
+
+Workers inherit the host's environment, and the host reads `OTEL_*` itself, so pin the variables whose host value is wrong for PHP:
+
+- `OTEL_TRACES_EXPORTER = "rapira"` always: the SDK default, `otlp`, sends PHP spans past the host.
+- `OTEL_PROPAGATORS = "tracecontext,baggage"`: PHP must read the `traceparent` the host passes on. With the host's `none`, every request starts a new trace. With `b3` or `jaeger`, PHP reads the client's original headers, which the host leaves unchanged, and its spans skip the host span and its sampling decision.
+- `OTEL_TRACES_SAMPLER = "parentbased_always_on"`: the host's `traceidratio` would sample PHP's traces a second time.
+
+`OTEL_SDK_DISABLED=true` on the host turns tracing off in PHP too. If you choose `parentbased_traceidratio` instead, the host's `OTEL_TRACES_SAMPLER_ARG` becomes its ratio, which applies only to traces PHP starts without a parent. Inheriting `OTEL_EXPORTER_OTLP_*` and `OTEL_BSP_*` is harmless. The span limits (`OTEL_SPAN_*`, `OTEL_ATTRIBUTE_*`, `OTEL_EVENT_ATTRIBUTE_COUNT_LIMIT`, `OTEL_LINK_ATTRIBUTE_COUNT_LIMIT`) are worth inheriting, because the host does not apply its own limits to spans from PHP.
+
+`OTEL_SERVICE_NAME` and `OTEL_RESOURCE_ATTRIBUTES` on the PHP side have no effect: the Resource is the host's.
+
+In Worker mode, touch `Globals` before the request loop. The SDK builds its providers on first use and registers a shutdown function that shuts them down. Rapira runs a shutdown function registered inside the handler at the end of that request, so a provider first used there stops exporting after the first request:
+
+```php
+use OpenTelemetry\API\Globals;
+
+Globals::tracerProvider();
+
+while (\Rapira\handle_request($handler)) {
+}
 ```
 
 ### Manual tracer setup and propagation
