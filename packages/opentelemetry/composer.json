@@ -1,0 +1,65 @@
+{
+    "name": "rapira/opentelemetry",
+    "description": "OpenTelemetry PHP SDK span exporter and header propagation getter for Rapira",
+    "license": "BSD-3-Clause",
+    "type": "library",
+    "keywords": [
+        "rapira",
+        "opentelemetry",
+        "tracing",
+        "sdk"
+    ],
+    "homepage": "https://github.com/rapira-rs/opentelemetry-php",
+    "authors": [
+        {
+            "name": "Aleksei Gagarin",
+            "homepage": "https://github.com/roxblnfk"
+        }
+    ],
+    "funding": [
+        {
+            "type": "boosty",
+            "url": "https://boosty.to/roxblnfk"
+        },
+        {
+            "type": "github",
+            "url": "https://github.com/sponsors/rapira-rs"
+        }
+    ],
+    "require": {
+        "php": ">=8.4",
+        "open-telemetry/api": "^1.11",
+        "open-telemetry/context": "^1.4",
+        "open-telemetry/sdk": "^1.17",
+        "rapira/contract": "^0.10.1 || ^0.11",
+        "tbachert/spi": "^1.0.5"
+    },
+    "require-dev": {
+        "testo/testo": "^0.10.55"
+    },
+    "autoload": {
+        "files": [
+            "_register.php"
+        ],
+        "psr-4": {
+            "Rapira\\Sdk\\OpenTelemetry\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Rapira\\Sdk\\Tests\\": "tests/"
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "extra": {
+        "branch-alias": {
+            "dev-1.x": "1.x-dev"
+        },
+        "spi-config": {
+            "autoload-files": [
+                "_register.php"
+            ]
+        }
+    }
+}
