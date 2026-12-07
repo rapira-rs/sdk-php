@@ -24,7 +24,8 @@ final class TrapProcess
         private readonly string $trapScript,
         private readonly int $port,
         private readonly LoggerInterface $channel,
-        private readonly float $readyTimeout = 30.0,
+        # Trap binds without SO_REUSEADDR: right after a previous run, the port waits out TIME_WAIT (60 s on Linux).
+        private readonly float $readyTimeout = 90.0,
     ) {}
 
     public function start(): void

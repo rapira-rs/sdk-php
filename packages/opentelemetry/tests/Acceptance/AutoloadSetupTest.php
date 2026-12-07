@@ -31,9 +31,14 @@ final class AutoloadSetupTest
     {
         $traceId = Http::traceId();
 
-        Http::get('http://' . self::ADDRESS . '/autoload', [
+        $body = Http::get('http://' . self::ADDRESS . '/autoload', [
             'traceparent' => Http::traceparent($traceId, sampled: true),
         ]);
+
+        // The pool environment reached the worker and the SDK built a recording provider from it.
+        Assert::string($body)
+            ->contains('provider: OpenTelemetry\SDK\Trace\TracerProvider')
+            ->contains('recording: yes');
 
         $trace = (new TrapClient(TelemetryPlugin::TRAP_PORT))->waitForTrace(
             $traceId,
