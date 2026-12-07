@@ -199,6 +199,7 @@ final class RapiraSpanExporterTest
     {
         $runtime = new RecordingRuntime();
         Double::setRuntime($runtime);
+        $logWriter = self::captureSdkLogs();
 
         try {
             $limits = (new SpanLimitsBuilder())
@@ -260,7 +261,10 @@ final class RapiraSpanExporterTest
             Assert::same($exported->links[0]->attributes, ['link.kept' => 1]);
             Assert::same($exported->links[0]->droppedAttributesCount, 1);
             Assert::same($exported->droppedLinksCount, 1);
+
+            Assert::same(\array_column($logWriter->records, 0), [LogLevel::WARNING]);
         } finally {
+            Logging::reset();
             Double::setRuntime(null);
         }
     }
@@ -369,17 +373,7 @@ final class RapiraSpanExporterTest
             }
         };
 
-        $logWriter = new class implements LogWriterInterface {
-            /** @var list<array{string, string, array<array-key, mixed>}> */
-            public array $records = [];
-
-            #[\Override]
-            public function write(mixed $level, string $message, array $context): void
-            {
-                $this->records[] = [(string) $level, $message, $context];
-            }
-        };
-        Logging::setLogWriter($logWriter);
+        $logWriter = self::captureSdkLogs();
 
         try {
             $ok = $exporter->export([
@@ -574,6 +568,29 @@ final class RapiraSpanExporterTest
                 return $this->totalDroppedLinks;
             }
         };
+    }
+
+    /**
+     * Routes the SDK's log to the returned writer until `Logging::reset()`. Left on stderr, a warning stops
+     * Infection's initial run, which takes any stderr output as a failure.
+     *
+     * @return object{records: list<array{string, string, array<array-key, mixed>}>}
+     */
+    private static function captureSdkLogs(): object
+    {
+        $writer = new class implements LogWriterInterface {
+            /** @var list<array{string, string, array<array-key, mixed>}> */
+            public array $records = [];
+
+            #[\Override]
+            public function write(mixed $level, string $message, array $context): void
+            {
+                $this->records[] = [(string) $level, $message, $context];
+            }
+        };
+        Logging::setLogWriter($writer);
+
+        return $writer;
     }
 
     private static function customSpanContext(string $traceId, string $spanId, int $traceFlags): API\SpanContextInterface
