@@ -91,15 +91,17 @@ final class HeadersGetter implements ExtendedPropagationGetterInterface
             return self::normalizeValues($carrier[$key]);
         }
 
-        $serverKey = 'HTTP_' . \strtoupper(\str_replace('-', '_', $key));
-        if (\array_key_exists($serverKey, $carrier)) {
-            return self::normalizeValues($carrier[$serverKey]);
-        }
-
+        # Before the `HTTP_*` fallback: a PSR-7 array keeps the header's own casing, and its `Traceparent`
+        # is the header asked for, unlike an unrelated `HTTP_TRACEPARENT` entry beside it.
         foreach (\array_keys($carrier) as $candidate) {
             if (\strcasecmp((string) $candidate, $key) === 0) {
                 return self::normalizeValues($carrier[$candidate]);
             }
+        }
+
+        $serverKey = 'HTTP_' . \strtoupper(\str_replace('-', '_', $key));
+        if (\array_key_exists($serverKey, $carrier)) {
+            return self::normalizeValues($carrier[$serverKey]);
         }
 
         return [];

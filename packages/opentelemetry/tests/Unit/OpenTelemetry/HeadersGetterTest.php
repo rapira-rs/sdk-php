@@ -44,6 +44,12 @@ final class HeadersGetterTest
                 'wantGet' => 'k1=v1,k2=v2',
                 'wantAll' => ['k1=v1', 'k2=v2'],
             ],
+            'psr7 mixed-case header wins over an HTTP_ entry' => [
+                'carrier' => ['Traceparent' => [self::SAMPLED_TRACEPARENT], 'HTTP_TRACEPARENT' => ['invalid']],
+                'key' => 'traceparent',
+                'wantGet' => self::SAMPLED_TRACEPARENT,
+                'wantAll' => [self::SAMPLED_TRACEPARENT],
+            ],
             'classic or worker $_SERVER reads HTTP_ header name' => [
                 'carrier' => [
                     'REQUEST_TIME' => 1_700_000_000,
