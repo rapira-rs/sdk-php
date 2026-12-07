@@ -11,6 +11,12 @@
             "include-component-in-tag": true,
             "changelog-path": "CHANGELOG.md"
         },
+        "packages/opentelemetry": {
+            "package-name": "rapira/opentelemetry",
+            "component": "opentelemetry",
+            "include-component-in-tag": true,
+            "changelog-path": "CHANGELOG.md"
+        },
         "packages/testing": {
             "package-name": "rapira/testing",
             "component": "testing",
