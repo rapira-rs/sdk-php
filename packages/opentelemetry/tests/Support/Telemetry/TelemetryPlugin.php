@@ -13,6 +13,7 @@ use Testo\Common\Messenger;
 use Testo\Common\PluginConfigurator;
 use Testo\Event\TestSuite\TestSuiteFinished;
 use Testo\Event\TestSuite\TestSuiteStarting;
+use Testo\Pipeline\InterceptorCollector;
 
 /**
  * Sets a suite up for {@see RunRapira} cases whose host exports spans to a Trap of the suite's own.
@@ -24,6 +25,9 @@ final readonly class TelemetryPlugin implements PluginConfigurator
 {
     /** The `[otel] endpoint` of Fixtures/app/rapira.toml. */
     public const TRAP_PORT = 18740;
+
+    /** The span trees of each test's traces and Trap's own output. */
+    public const CHANNEL = 'telemetry';
 
     /**
      * @param int<1, 65535> $trapPort Takes OTLP and MCP; the `[otel] endpoint` of the suite's `rapira.toml`.
@@ -41,8 +45,11 @@ final readonly class TelemetryPlugin implements PluginConfigurator
     public function configure(Container $container): void
     {
         $messenger = $container->get(Messenger::class);
-        $trap = new TrapProcess((string) $this->trapScript, $this->trapPort);
+        $channel = $messenger->channel(self::CHANNEL);
+        $trap = new TrapProcess((string) $this->trapScript, $this->trapPort, $channel);
         $listeners = $container->get(EventListenerCollector::class);
+        $container->get(InterceptorCollector::class)
+            ->addInterceptor(new TelemetryInterceptor(new TrapClient($this->trapPort), $channel));
 
         $listeners->addListener(TestSuiteStarting::class, function () use ($messenger, $trap): void {
             (new NightlyRapira($this->binary, $this->phpVersion, $messenger->channel('dload')))->ensure();

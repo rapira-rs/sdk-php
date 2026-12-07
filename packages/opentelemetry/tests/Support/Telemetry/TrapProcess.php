@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Rapira\Sdk\Tests\Support\Telemetry;
 
+use Psr\Log\LoggerInterface;
+
 /**
  * A Buggregator Trap of the suite's own on one port, which takes OTLP over HTTP and answers MCP.
  */
@@ -16,10 +18,12 @@ final class TrapProcess
 
     /**
      * @param int<1, 65535> $port
+     * @param LoggerInterface $channel Receives Trap's own output once it stops.
      */
     public function __construct(
         private readonly string $trapScript,
         private readonly int $port,
+        private readonly LoggerInterface $channel,
         private readonly float $readyTimeout = 30.0,
     ) {}
 
@@ -59,7 +63,11 @@ final class TrapProcess
             $this->process = null;
         }
 
-        $this->log === null or @\unlink($this->log);
-        $this->log = null;
+        if ($this->log !== null) {
+            $output = \trim((string) @\file_get_contents($this->log));
+            $output === '' or $this->channel->debug($output);
+            @\unlink($this->log);
+            $this->log = null;
+        }
     }
 }

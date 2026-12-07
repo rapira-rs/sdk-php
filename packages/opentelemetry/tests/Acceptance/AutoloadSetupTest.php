@@ -41,9 +41,9 @@ final class AutoloadSetupTest
         );
 
         $server = $trace->firstOfKind('SERVER');
-        Assert::notNull($server, $trace->text);
+        Assert::notNull($server);
         $handle = $trace->get('autoload.handle');
-        Assert::same($handle->parentId, $server->id, $trace->text);
-        Assert::same($handle->attributes['url.path'] ?? null, '"/autoload"', $trace->text);
+        Assert::same($handle->parentId, $server->id);
+        Assert::same($handle->attributes['url.path'] ?? null, '"/autoload"');
     }
 }

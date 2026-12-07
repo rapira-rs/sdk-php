@@ -43,25 +43,25 @@ final class ManualSetupTest
         );
 
         $server = $trace->firstOfKind('SERVER');
-        Assert::notNull($server, $trace->text);
+        Assert::notNull($server);
         $handle = $trace->get('manual.handle');
         $db = $trace->get('manual.db');
 
         // The Resource is the host's: PHP sets none.
         Assert::string($trace->text)->contains('service rapira-otel-acceptance');
 
-        Assert::same($server->parentId, $clientSpanId, $trace->text);
-        Assert::same($handle->parentId, $server->id, $trace->text);
-        Assert::same($handle->attributes['url.path'] ?? null, '"/orders"', $trace->text);
-        Assert::same($handle->attributes['order.id'] ?? null, '42', $trace->text);
+        Assert::same($server->parentId, $clientSpanId);
+        Assert::same($handle->parentId, $server->id);
+        Assert::same($handle->attributes['url.path'] ?? null, '"/orders"');
+        Assert::same($handle->attributes['order.id'] ?? null, '42');
         // Baggage the client sent passes the host unchanged and is read from $_SERVER.
-        Assert::same($handle->attributes['baggage.user'] ?? null, '"alice"', $trace->text);
-        Assert::same($handle->links, ['aaaabbbbccccddddeeeeffff11112222/9988776655443322'], $trace->text);
+        Assert::same($handle->attributes['baggage.user'] ?? null, '"alice"');
+        Assert::same($handle->links, ['aaaabbbbccccddddeeeeffff11112222/9988776655443322']);
 
-        Assert::same($db->parentId, $handle->id, $trace->text);
-        Assert::same($db->kind, 'CLIENT', $trace->text);
-        Assert::same($db->attributes['db.system.name'] ?? null, '"postgresql"', $trace->text);
-        Assert::same($db->events, ['rows.fetched'], $trace->text);
+        Assert::same($db->parentId, $handle->id);
+        Assert::same($db->kind, 'CLIENT');
+        Assert::same($db->attributes['db.system.name'] ?? null, '"postgresql"');
+        Assert::same($db->events, ['rows.fetched']);
         Assert::string($db->details)->contains('deadlock');
     }
 

@@ -28,6 +28,39 @@ final readonly class TrapClient
     }
 
     /**
+     * @return non-empty-string The cursor that {@see tracesSince()} takes: traces updated after this call.
+     */
+    public function cursor(): string
+    {
+        # The list runs from the least recently updated trace: a filter no trace passes makes Trap scan to the
+        # end and return the cursor of now.
+        /** @var array{cursor: non-empty-string} $page */
+        $page = $this->call('list_traces', ['from' => '2999-01-01T00:00:00Z']);
+
+        return $page['cursor'];
+    }
+
+    /**
+     * @param non-empty-string $cursor From {@see cursor()}.
+     *
+     * @return array<non-empty-string, string> The span tree of each trace updated after $cursor, by trace ID.
+     */
+    public function tracesSince(string $cursor): array
+    {
+        $traces = [];
+        do {
+            /** @var array{traces: list<array{id: non-empty-string}>, cursor: non-empty-string, has_more: bool} $page */
+            $page = $this->call('list_traces', ['since' => $cursor, 'limit' => 100]);
+            foreach ($page['traces'] as $trace) {
+                $traces[$trace['id']] = $this->getTrace($trace['id']) ?? '';
+            }
+            $cursor = $page['cursor'];
+        } while ($page['has_more']);
+
+        return $traces;
+    }
+
+    /**
      * Polls the trace until $until accepts it: its spans arrive in batches of the host's exporter.
      *
      * @param non-empty-string $traceId
