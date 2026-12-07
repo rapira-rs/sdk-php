@@ -36,9 +36,8 @@ final class AutoloadSetupTest
         ]);
 
         // The pool environment reached the worker and the SDK built a recording provider from it.
-        Assert::string($body)
-            ->contains('provider: OpenTelemetry\SDK\Trace\TracerProvider')
-            ->contains('recording: yes');
+        Assert::string($body)->contains('provider: OpenTelemetry\SDK\Trace\TracerProvider', $body);
+        Assert::string($body)->contains('recording: yes', $body);
 
         $trace = (new TrapClient(TelemetryPlugin::TRAP_PORT))->waitForTrace(
             $traceId,
