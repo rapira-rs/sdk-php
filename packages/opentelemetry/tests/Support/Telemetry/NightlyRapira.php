@@ -101,7 +101,7 @@ final readonly class NightlyRapira
         /** @var array{assets?: list<array{name: non-empty-string, url: non-empty-string}>} $release */
         $release = \json_decode($json, true, flags: \JSON_THROW_ON_ERROR);
 
-        # The `-static` Linux builds embed no loadable extensions; the plain build is what tests run on.
+        # Leaves out the `-static` Linux builds: they exist for some PHP versions only, the plain build for all.
         $pattern = \sprintf(
             '/^rapira-v.+-php%s-%s-%s\.(?:tar\.gz|zip)$/',
             \preg_quote($this->phpVersion, '/'),
