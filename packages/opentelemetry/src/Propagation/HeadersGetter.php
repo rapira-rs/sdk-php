@@ -35,7 +35,20 @@ final class HeadersGetter implements ExtendedPropagationGetterInterface
             return [];
         }
 
-        return \array_map(\strval(...), \array_keys($carrier));
+        $keys = \array_map(\strval(...), \array_keys($carrier));
+        if (!self::isServerArray($carrier)) {
+            return $keys;
+        }
+
+        // Propagators that scan keys by prefix (Jaeger `uberctx-*`) expect header names, not `HTTP_UBERCTX_*`.
+        $headers = [];
+        foreach ($keys as $key) {
+            if (\str_starts_with($key, 'HTTP_')) {
+                $headers[] = \strtolower(\str_replace('_', '-', \substr($key, 5)));
+            }
+        }
+
+        return $headers;
     }
 
     #[\Override]
@@ -78,18 +91,40 @@ final class HeadersGetter implements ExtendedPropagationGetterInterface
             return self::normalizeValues($carrier[$key]);
         }
 
-        $serverKey = 'HTTP_' . \strtoupper(\str_replace('-', '_', $key));
-        if (\array_key_exists($serverKey, $carrier)) {
-            return self::normalizeValues($carrier[$serverKey]);
-        }
-
+        # Before the `HTTP_*` fallback: a PSR-7 array keeps the header's own casing, and its `Traceparent`
+        # is the header asked for, unlike an unrelated `HTTP_TRACEPARENT` entry beside it.
         foreach (\array_keys($carrier) as $candidate) {
             if (\strcasecmp((string) $candidate, $key) === 0) {
                 return self::normalizeValues($carrier[$candidate]);
             }
         }
 
+        $serverKey = 'HTTP_' . \strtoupper(\str_replace('-', '_', $key));
+        if (\array_key_exists($serverKey, $carrier)) {
+            return self::normalizeValues($carrier[$serverKey]);
+        }
+
         return [];
+    }
+
+    /**
+     * Tells `$_SERVER` from a header array: only the former carries `REQUEST_METHOD` or `HTTP_*` keys.
+     *
+     * @param array<array-key, mixed> $carrier
+     */
+    private static function isServerArray(array $carrier): bool
+    {
+        if (\array_key_exists('REQUEST_METHOD', $carrier)) {
+            return true;
+        }
+
+        foreach (\array_keys($carrier) as $key) {
+            if (\str_starts_with((string) $key, 'HTTP_')) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

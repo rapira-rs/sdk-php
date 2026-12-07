@@ -31,7 +31,7 @@
         "open-telemetry/api": "^1.11",
         "open-telemetry/context": "^1.4",
         "open-telemetry/sdk": "^1.17",
-        "rapira/contract": "^0.10.1 || ^0.11",
+        "rapira/contract": "^0.11",
         "tbachert/spi": "^1.0.5"
     },
     "require-dev": {

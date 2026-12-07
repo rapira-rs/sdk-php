@@ -1,0 +1,19 @@
+# The host exports its spans and those of export_span() to the suite's Trap, see tests/suites.php.
+[otel]
+endpoint = "http://127.0.0.1:18740"
+# Trap decodes OTLP protobuf only with extra packages installed; JSON always.
+protocol = "http/json"
+service_name = "rapira-otel-acceptance"
+
+[http.pool]
+workers = 1
+
+# The configuration the package README recommends; autoload.php relies on it, manual.php ignores it.
+[http.pool.env]
+OTEL_PHP_AUTOLOAD_ENABLED = "true"
+OTEL_TRACES_EXPORTER = "rapira"
+OTEL_PHP_TRACES_PROCESSOR = "simple"
+OTEL_PROPAGATORS = "tracecontext,baggage"
+OTEL_TRACES_SAMPLER = "parentbased_always_on"
+OTEL_METRICS_EXPORTER = "none"
+OTEL_LOGS_EXPORTER = "none"
