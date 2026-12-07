@@ -119,6 +119,24 @@ final class HeadersGetterTest
                 'carrier' => ['traceparent' => ['v'], 0 => 'zero'],
                 'want' => ['traceparent', '0'],
             ],
+            '$_SERVER lists only HTTP_* as header names' => [
+                'carrier' => [
+                    'REQUEST_METHOD' => 'GET',
+                    'SCRIPT_NAME' => '/index.php',
+                    'HTTP_TRACEPARENT' => self::SAMPLED_TRACEPARENT,
+                    'HTTP_UBERCTX_USER_ID' => '42',
+                    'CONTENT_TYPE' => 'text/plain',
+                ],
+                'want' => ['traceparent', 'uberctx-user-id'],
+            ],
+            '$_SERVER without REQUEST_METHOD is recognized by HTTP_* keys' => [
+                'carrier' => ['HTTP_TRACEPARENT' => self::SAMPLED_TRACEPARENT, 'SCRIPT_NAME' => '/index.php'],
+                'want' => ['traceparent'],
+            ],
+            '$_SERVER without headers lists nothing' => [
+                'carrier' => ['REQUEST_METHOD' => 'GET', 'SCRIPT_NAME' => '/index.php'],
+                'want' => [],
+            ],
             'grpc metadata returns entry keys' => [
                 'carrier' => new Metadata(['traceparent' => [self::SAMPLED_TRACEPARENT], '123' => ['num']]),
                 'want' => ['traceparent', '123'],
@@ -132,6 +150,24 @@ final class HeadersGetterTest
         foreach ($cases as $name => $case) {
             Assert::same($getter->keys($case['carrier']), $case['want'], $name);
         }
+    }
+
+    #[Test]
+    public function readsEveryKeyListedForServerArray(): void
+    {
+        $getter = HeadersGetter::instance();
+        $server = [
+            'REQUEST_METHOD' => 'GET',
+            'HTTP_TRACEPARENT' => self::SAMPLED_TRACEPARENT,
+            'HTTP_UBERCTX_USER_ID' => '42',
+        ];
+
+        $values = [];
+        foreach ($getter->keys($server) as $key) {
+            $values[$key] = $getter->get($server, $key);
+        }
+
+        Assert::same($values, ['traceparent' => self::SAMPLED_TRACEPARENT, 'uberctx-user-id' => '42']);
     }
 
     #[Test]

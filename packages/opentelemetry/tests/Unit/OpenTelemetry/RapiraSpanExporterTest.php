@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Rapira\Sdk\Tests\Unit\OpenTelemetry;
 
+use OpenTelemetry\API\Behavior\Internal\Logging;
+use OpenTelemetry\API\Behavior\Internal\LogWriter\LogWriterInterface;
 use OpenTelemetry\API\Trace as API;
 use OpenTelemetry\API\Trace\Propagation\TraceContextPropagator;
 use OpenTelemetry\API\Trace\SpanContext;
@@ -25,6 +27,7 @@ use OpenTelemetry\SDK\Trace\SpanProcessor\SimpleSpanProcessor;
 use OpenTelemetry\SDK\Trace\StatusData;
 use OpenTelemetry\SDK\Trace\StatusDataInterface;
 use OpenTelemetry\SDK\Trace\TracerProvider;
+use Psr\Log\LogLevel;
 use Rapira\Internal\Double;
 use Rapira\OpenTelemetry\Trace\SpanKind;
 use Rapira\OpenTelemetry\Trace\StatusCode;
@@ -263,7 +266,7 @@ final class RapiraSpanExporterTest
     }
 
     #[Test]
-    public function clampsNegativesHandlesLinkEdgeCasesAndSkipsUnsampledOrInvalid(): void
+    public function clampsNegativesExportsZeroIdLinksAndSkipsUnsampledOrInvalid(): void
     {
         $runtime = new RecordingRuntime();
         Double::setRuntime($runtime);
@@ -271,13 +274,9 @@ final class RapiraSpanExporterTest
 
         try {
             $unsampledContext = SpanContext::create(self::PARENT_TRACE_ID, self::SPAN_ID, TraceFlags::DEFAULT);
-            $emptyBothContext = self::customSpanContext('', '', TraceFlags::SAMPLED);
-            $emptyTraceContext = self::customSpanContext('', self::SPAN_ID, TraceFlags::SAMPLED);
-            $emptySpanContext = self::customSpanContext(self::PARENT_TRACE_ID, '', TraceFlags::SAMPLED);
             $overflowFlagsLinkContext = self::customSpanContext(self::LINK_TRACE_ID, self::LINK_SPAN_ID, 0x1AB);
 
             $validEdgeSpan = self::spanData(
-                parentContext: $emptyBothContext,
                 startEpochNanos: -10,
                 endEpochNanos: -5,
                 attributes: new Attributes(['k' => 'v'], -3),
@@ -287,27 +286,14 @@ final class RapiraSpanExporterTest
                     new SdkLink(SpanContext::getInvalid(), Attributes::create(['all_zero' => true])),
                     // Valid non-empty link clamps negative droppedAttributesCount and masks traceFlags & 0xFF.
                     new SdkLink($overflowFlagsLinkContext, new Attributes([], -5)),
-                    // Links with either empty traceId or empty spanId skip export and increment droppedLinksCount.
-                    new SdkLink($emptyBothContext, Attributes::create([])),
-                    new SdkLink($emptyTraceContext, Attributes::create([])),
-                    new SdkLink($emptySpanContext, Attributes::create([])),
                 ],
                 totalDroppedEvents: -4,
                 totalDroppedLinks: -1,
             );
 
-            $skippedUnsampled = self::spanData(context: $unsampledContext);
-            $skippedInvalid = self::spanData(context: SpanContext::getInvalid());
-            $skippedEmptyBoth = self::spanData(context: $emptyBothContext);
-            $skippedEmptyTrace = self::spanData(context: $emptyTraceContext);
-            $skippedEmptySpan = self::spanData(context: $emptySpanContext);
-
             $ok = $exporter->export([
-                $skippedUnsampled,
-                $skippedInvalid,
-                $skippedEmptyBoth,
-                $skippedEmptyTrace,
-                $skippedEmptySpan,
+                self::spanData(context: $unsampledContext),
+                self::spanData(context: SpanContext::getInvalid()),
                 $validEdgeSpan,
             ])->await();
 
@@ -324,7 +310,6 @@ final class RapiraSpanExporterTest
             Assert::same($exported->events[0]->time, 0);
             Assert::same($exported->events[0]->droppedAttributesCount, 0);
 
-            // Three links skipped for empty IDs add to clamped droppedLinksCount (0 + 3).
             Assert::same(\count($exported->links), 2);
             Assert::same($exported->links[0]->traceId, '00000000000000000000000000000000');
             Assert::same($exported->links[0]->spanId, '0000000000000000');
@@ -333,8 +318,86 @@ final class RapiraSpanExporterTest
             Assert::same($exported->links[1]->spanId, self::LINK_SPAN_ID);
             Assert::same($exported->links[1]->traceFlags, 0xAB);
             Assert::same($exported->links[1]->droppedAttributesCount, 0);
-            Assert::same($exported->droppedLinksCount, 3);
+            Assert::same($exported->droppedLinksCount, 0);
         } finally {
+            Double::setRuntime(null);
+        }
+    }
+
+    #[Test]
+    public function skipsSpanThatFailsToMapAndExportsRestOfBatch(): void
+    {
+        $runtime = new RecordingRuntime();
+        Double::setRuntime($runtime);
+        $exporter = new RapiraSpanExporter();
+
+        $failingAttributes = new class implements AttributesInterface, \IteratorAggregate {
+            #[\Override]
+            public function has(string $name): bool
+            {
+                return false;
+            }
+
+            #[\Override]
+            public function get(string $name): mixed
+            {
+                return null;
+            }
+
+            #[\Override]
+            public function getDroppedAttributesCount(): int
+            {
+                return 0;
+            }
+
+            #[\Override]
+            public function toArray(): array
+            {
+                throw new \RuntimeException('broken attributes');
+            }
+
+            #[\Override]
+            public function count(): int
+            {
+                return 0;
+            }
+
+            #[\Override]
+            public function getIterator(): \Iterator
+            {
+                return new \EmptyIterator();
+            }
+        };
+
+        $logWriter = new class implements LogWriterInterface {
+            /** @var list<array{string, string, array<array-key, mixed>}> */
+            public array $records = [];
+
+            #[\Override]
+            public function write(mixed $level, string $message, array $context): void
+            {
+                $this->records[] = [(string) $level, $message, $context];
+            }
+        };
+        Logging::setLogWriter($logWriter);
+
+        try {
+            $ok = $exporter->export([
+                self::spanData(name: 'broken', attributes: $failingAttributes),
+                self::spanData(name: 'kept'),
+            ])->await();
+
+            Assert::false($ok);
+            Assert::same(\count($runtime->spans), 1);
+            Assert::same($runtime->spans[0]->name, 'kept');
+
+            Assert::same(\count($logWriter->records), 1);
+            [$level, , $context] = $logWriter->records[0];
+            Assert::same($level, LogLevel::ERROR);
+            Assert::same($context['span'], 'broken');
+            Assert::instanceOf($context['exception'], \RuntimeException::class);
+        } finally {
+            Logging::reset();
             Double::setRuntime(null);
         }
     }

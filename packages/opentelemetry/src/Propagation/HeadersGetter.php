@@ -35,7 +35,20 @@ final class HeadersGetter implements ExtendedPropagationGetterInterface
             return [];
         }
 
-        return \array_map(\strval(...), \array_keys($carrier));
+        $keys = \array_map(\strval(...), \array_keys($carrier));
+        if (!self::isServerArray($carrier)) {
+            return $keys;
+        }
+
+        // Propagators that scan keys by prefix (Jaeger `uberctx-*`) expect header names, not `HTTP_UBERCTX_*`.
+        $headers = [];
+        foreach ($keys as $key) {
+            if (\str_starts_with($key, 'HTTP_')) {
+                $headers[] = \strtolower(\str_replace('_', '-', \substr($key, 5)));
+            }
+        }
+
+        return $headers;
     }
 
     #[\Override]
@@ -90,6 +103,26 @@ final class HeadersGetter implements ExtendedPropagationGetterInterface
         }
 
         return [];
+    }
+
+    /**
+     * Tells `$_SERVER` from a header array: only the former carries `REQUEST_METHOD` or `HTTP_*` keys.
+     *
+     * @param array<array-key, mixed> $carrier
+     */
+    private static function isServerArray(array $carrier): bool
+    {
+        if (\array_key_exists('REQUEST_METHOD', $carrier)) {
+            return true;
+        }
+
+        foreach (\array_keys($carrier) as $key) {
+            if (\str_starts_with((string) $key, 'HTTP_')) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

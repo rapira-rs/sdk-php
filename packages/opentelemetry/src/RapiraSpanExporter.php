@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Rapira\Sdk\OpenTelemetry;
 
+use OpenTelemetry\API\Behavior\LogsMessagesTrait;
 use OpenTelemetry\API\Trace as API;
 use OpenTelemetry\SDK\Common\Future\CancellationInterface;
 use OpenTelemetry\SDK\Common\Future\CompletedFuture;
@@ -26,6 +27,8 @@ use Rapira\OpenTelemetry\Trace\StatusCode;
  */
 final class RapiraSpanExporter implements SpanExporterInterface
 {
+    use LogsMessagesTrait;
+
     private bool $shutdown = false;
 
     /**
@@ -40,14 +43,23 @@ final class RapiraSpanExporter implements SpanExporterInterface
             return new CompletedFuture(false);
         }
 
+        $success = true;
         foreach ($batch as $span) {
-            $mapped = self::mapSpan($span);
+            // Not rethrown: one span that fails to map must not cost the rest of the batch.
+            try {
+                $mapped = self::mapSpan($span);
+            } catch (\Throwable $e) {
+                self::logError('Failed to map span for export', ['exception' => $e, 'span' => $span->getName()]);
+                $success = false;
+                continue;
+            }
+
             if ($mapped !== null) {
                 \Rapira\OpenTelemetry\export_span($mapped);
             }
         }
 
-        return new CompletedFuture(true);
+        return new CompletedFuture($success);
     }
 
     #[\Override]
@@ -71,22 +83,18 @@ final class RapiraSpanExporter implements SpanExporterInterface
             return null;
         }
 
+        // The SDK never hands out empty ids: an invalid context carries all-zero ones.
+        /** @var non-empty-string $traceId */
         $traceId = $span->getTraceId();
+        /** @var non-empty-string $spanId */
         $spanId = $span->getSpanId();
-        if ($traceId === '' || $spanId === '') {
-            return null;
-        }
-
         $parentContext = $span->getParentContext();
+        /** @var non-empty-string|null $parentSpanId */
         $parentSpanId = $parentContext->isValid() ? $parentContext->getSpanId() : null;
-        if ($parentSpanId === '') {
-            $parentSpanId = null;
-        }
 
         $scope = $span->getInstrumentationScope();
         $attributes = $span->getAttributes();
         $traceState = $context->getTraceState();
-        [$links, $droppedLinksCount] = self::mapLinks($span->getLinks(), \max(0, $span->getTotalDroppedLinks()));
 
         return new Span(
             traceId: $traceId,
@@ -105,12 +113,12 @@ final class RapiraSpanExporter implements SpanExporterInterface
             status: self::mapStatus($span->getStatus()),
             attributes: $attributes->toArray(),
             events: self::mapEvents($span->getEvents()),
-            links: $links,
+            links: self::mapLinks($span->getLinks()),
             parentIsRemote: $parentSpanId !== null && $parentContext->isRemote(),
             traceState: $traceState !== null ? (string) $traceState : '',
             droppedAttributesCount: \max(0, $attributes->getDroppedAttributesCount()),
             droppedEventsCount: \max(0, $span->getTotalDroppedEvents()),
-            droppedLinksCount: $droppedLinksCount,
+            droppedLinksCount: \max(0, $span->getTotalDroppedLinks()),
         );
     }
 
@@ -160,24 +168,20 @@ final class RapiraSpanExporter implements SpanExporterInterface
 
     /**
      * @param list<LinkInterface> $links
-     * @param int<0, max> $droppedLinks
      *
-     * @return array{list<Link>, int<0, max>}
+     * @return list<Link>
      */
-    private static function mapLinks(array $links, int $droppedLinks): array
+    private static function mapLinks(array $links): array
     {
         $mapped = [];
-        $skipped = 0;
 
         foreach ($links as $link) {
             $context = $link->getSpanContext();
+            // All-zero ids of an invalid context are exported as they are; the contract allows them on a link.
+            /** @var non-empty-string $traceId */
             $traceId = $context->getTraceId();
+            /** @var non-empty-string $spanId */
             $spanId = $context->getSpanId();
-            if ($traceId === '' || $spanId === '') {
-                ++$skipped;
-                continue;
-            }
-
             $traceState = $context->getTraceState();
             $attributes = $link->getAttributes();
 
@@ -192,6 +196,6 @@ final class RapiraSpanExporter implements SpanExporterInterface
             );
         }
 
-        return [$mapped, \max(0, (int) ($droppedLinks + $skipped))];
+        return $mapped;
     }
 }
