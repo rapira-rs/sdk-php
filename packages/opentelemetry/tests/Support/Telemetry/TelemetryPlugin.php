@@ -56,6 +56,8 @@ final readonly class TelemetryPlugin implements PluginConfigurator
             # The host inherits the environment of the tests: a short batch delay, so its spans reach Trap
             # within a test rather than 5 s later.
             \putenv('OTEL_BSP_SCHEDULE_DELAY=100');
+            # `composer test` sets it, and the SDK skips its autoloading wherever it is set: in the workers too.
+            \putenv('COMPOSER_DEV_MODE');
             # A Trap already on the port is used as is: started beforehand, it saves its boot on every run.
             (new TrapClient($this->trapPort))->isReady() or $trap->start();
         });
