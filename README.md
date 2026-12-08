@@ -30,6 +30,7 @@ its own package under `packages/*`, split out to a dedicated repository and inst
 | Package | Namespace | What it provides |
 |---|---|---|
 | [`rapira/http`](packages/http) | `Rapira\Sdk\Http` | PSR-7 server-request factories for every Rapira run mode (SAPI and dispatcher). |
+| [`rapira/opentelemetry`](packages/opentelemetry) | `Rapira\Sdk\OpenTelemetry` | Connects the [OpenTelemetry PHP SDK](https://packagist.org/packages/open-telemetry/sdk) to Rapira's tracing: a span exporter that hands PHP spans to the host, so they join the host's traces, and a propagation getter for every Rapira request carrier. |
 | [`rapira/testing`](packages/testing) | `Rapira\Sdk\Testing` | Provisions the `rapira` binary for a suite and runs a live `rapira serve` process around your test cases, so tests exercise the app over a real socket. Ships a [Testo](https://github.com/php-testo/testo) adapter. |
 
 ## Get Started
@@ -40,14 +41,16 @@ Install whichever package you need:
 
 ```bash
 composer require rapira/http
+composer require rapira/opentelemetry
 composer require --dev rapira/testing
 ```
 
 Usage of each package is described in its own README: [`rapira/http`](packages/http/README.md),
-[`rapira/testing`](packages/testing/README.md).
+[`rapira/opentelemetry`](packages/opentelemetry/README.md), [`rapira/testing`](packages/testing/README.md).
 
 ## Contributing
 
 Issues and pull requests for every package go to this repository; the package mirrors
-([`rapira-rs/http-php`](https://github.com/rapira-rs/http-php), [`rapira-rs/testing-php`](https://github.com/rapira-rs/testing-php))
+([`rapira-rs/http-php`](https://github.com/rapira-rs/http-php), [`rapira-rs/opentelemetry-php`](https://github.com/rapira-rs/opentelemetry-php),
+[`rapira-rs/testing-php`](https://github.com/rapira-rs/testing-php))
 are read-only.
