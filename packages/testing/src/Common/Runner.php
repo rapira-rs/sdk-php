@@ -263,8 +263,6 @@ final class Runner
 
     /**
      * Whether the server process is still running.
-     *
-     * @psalm-mutation-free
      */
     private function isRunning(): bool
     {
