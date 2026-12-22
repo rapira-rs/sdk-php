@@ -91,6 +91,9 @@
         "infect:ci": [
             "infection --ansi --configuration=infection.json --logger-github --threads=max --show-mutations=0"
         ],
+        "infect:ci-diff": [
+            "infection --ansi --configuration=infection.json --logger-github --threads=max --show-mutations=0 --git-diff-lines --ignore-msi-with-no-mutations"
+        ],
         "psalm": "psalm -c vendor-bin/psalm/psalm.xml",
         "psalm:baseline": "psalm -c vendor-bin/psalm/psalm.xml --set-baseline=vendor-bin/psalm/psalm-baseline.xml",
         "psalm:ci": "psalm -c vendor-bin/psalm/psalm.xml --output-format=github --shepherd --show-info=false --stats --threads=4",
