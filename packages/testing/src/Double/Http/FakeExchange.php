@@ -120,7 +120,7 @@ final class FakeExchange implements Exchange
     }
 
     /**
-     * @psalm-suppress DocblockTypeContradiction, InvalidCast The host checks what the type only promises.
+     * @psalm-suppress DocblockTypeContradiction, InvalidCast, NoValue The host checks what the type only promises.
      */
     #[\Override]
     public function writeHead(int $status, array $headers = []): void
