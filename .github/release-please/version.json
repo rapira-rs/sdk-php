@@ -1,6 +1,6 @@
 {
-    "packages/http": "0.1.8",
-    "packages/testing": "0.1.11",
+    "packages/http": "0.1.9",
+    "packages/testing": "0.1.12",
     "_": "0.0.0",
-    "packages/opentelemetry": "0.1.0"
+    "packages/opentelemetry": "0.1.1"
 }
