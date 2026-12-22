@@ -65,7 +65,7 @@ return new ApplicationConfig(
             plugins: SuitePlugins::with(new RunRapiraPlugin(
                 binary: __DIR__ . '/runtime/bin/rapira',
                 workingDirectory: __DIR__ . '/tests/Integration/App',
-                version: '^0.10',
+                version: '^0.12',
             )),
         ),
     ],

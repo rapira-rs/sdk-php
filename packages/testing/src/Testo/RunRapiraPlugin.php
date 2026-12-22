@@ -46,7 +46,7 @@ final class RunRapiraPlugin implements PluginConfigurator
      * address, mode and entrypoint from {@see RunRapira} replace its own. When null,
      * `{workingDirectory}/rapira.toml` is used if it exists.
      * @param non-empty-string $version Composer-style constraint on the downloaded rapira release, e.g.
-     * "^0.10"; "*" takes the latest stable release. Pin the minor your `rapira.toml` is written for:
+     * "^0.12"; "*" takes the latest stable release. Pin the minor your `rapira.toml` is written for:
      * 0.x minors break the config.
      */
     public function __construct(

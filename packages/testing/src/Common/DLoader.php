@@ -59,7 +59,7 @@ final readonly class DLoader
      * @param Path $destination Directory to extract the release into.
      * @param non-empty-string|null $phpVersion Embedded-PHP version the asset must match; defaults to
      * "8.5" when null.
-     * @param non-empty-string $version Composer-style constraint on the rapira release, e.g. "^0.10";
+     * @param non-empty-string $version Composer-style constraint on the rapira release, e.g. "^0.12";
      * "*" takes the latest stable release. 0.x minors break `rapira.toml`, so pin the minor a config
      * is written for.
      *

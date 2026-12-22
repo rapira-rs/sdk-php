@@ -24,7 +24,7 @@ final class RunRapiraPluginTest
         $binary = $dir->join(\PHP_OS_FAMILY === 'Windows' ? 'rapira.exe' : 'rapira');
 
         try {
-            PluginHarness::suiteStartListener(new RunRapiraPlugin($binary, __DIR__, version: '^0.10'))();
+            PluginHarness::suiteStartListener(new RunRapiraPlugin($binary, __DIR__, version: '^0.12'))();
 
             Assert::true($binary->isFile(), 'the binary lands at the configured path');
         } finally {
