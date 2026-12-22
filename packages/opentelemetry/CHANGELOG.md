@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.1](https://github.com/rapira-rs/sdk-php/compare/opentelemetry-0.1.0...opentelemetry-0.1.1) (2026-12-22)
+
+
+### Dependencies
+
+* allow rapira/contract ^0.12 ([#31](https://github.com/rapira-rs/sdk-php/issues/31)) ([a6b1e2d](https://github.com/rapira-rs/sdk-php/commit/a6b1e2df9974a88d3c5c9ec76ae395736e994c14))
+
 ## 0.1.0 (2026-12-07)
 
 

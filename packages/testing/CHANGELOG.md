@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.12](https://github.com/rapira-rs/sdk-php/compare/testing-0.1.11...testing-0.1.12) (2026-12-22)
+
+
+### Dependencies
+
+* allow rapira/contract ^0.12 ([#31](https://github.com/rapira-rs/sdk-php/issues/31)) ([a6b1e2d](https://github.com/rapira-rs/sdk-php/commit/a6b1e2df9974a88d3c5c9ec76ae395736e994c14))
+
 ## [0.1.11](https://github.com/rapira-rs/sdk-php/compare/testing-0.1.10...testing-0.1.11) (2026-12-07)
 
 
