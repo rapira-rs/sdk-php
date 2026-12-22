@@ -35,7 +35,7 @@ return [
         plugins: SuitePlugins::with(new RunRapiraPlugin(
             binary: \dirname(__DIR__) . '/runtime/testo/' . (\PHP_OS_FAMILY === 'Windows' ? 'rapira.exe' : 'rapira'),
             workingDirectory: __DIR__ . '/Fixtures/app',
-            version: '^0.10',
+            version: '^0.12',
         )),
     ),
 ];
