@@ -1,0 +1,61 @@
+{
+    "name": "rapira/revolt",
+    "description": "Runs a Rapira dispatcher inside a Revolt event loop: a fiber per unit of work, cancellation, response streams",
+    "license": "BSD-3-Clause",
+    "type": "library",
+    "keywords": [
+        "rapira",
+        "revolt",
+        "event-loop",
+        "fiber",
+        "async",
+        "dispatcher"
+    ],
+    "homepage": "https://github.com/rapira-rs/revolt-php",
+    "authors": [
+        {
+            "name": "Aleksei Gagarin",
+            "homepage": "https://github.com/roxblnfk"
+        }
+    ],
+    "funding": [
+        {
+            "type": "boosty",
+            "url": "https://boosty.to/roxblnfk"
+        },
+        {
+            "type": "github",
+            "url": "https://github.com/sponsors/rapira-rs"
+        }
+    ],
+    "require": {
+        "php": ">=8.4",
+        "rapira/contract": "^0.12",
+        "revolt/event-loop": "^1.0"
+    },
+    "require-dev": {
+        "amphp/amp": "^3.1",
+        "rapira/testing": "^0.1.12",
+        "testo/testo": "^0.10.55"
+    },
+    "suggest": {
+        "amphp/amp": "To pass a unit's cancellation to amphp libraries through AmpCancellation"
+    },
+    "autoload": {
+        "psr-4": {
+            "Rapira\\Sdk\\Revolt\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Rapira\\Sdk\\Tests\\": "tests/"
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "extra": {
+        "branch-alias": {
+            "dev-1.x": "1.x-dev"
+        }
+    }
+}

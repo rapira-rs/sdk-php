@@ -4,6 +4,7 @@
         "directories": [
             "packages/http/src",
             "packages/opentelemetry/src",
+            "packages/revolt/src",
             "packages/testing/src"
         ]
     },
