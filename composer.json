@@ -33,9 +33,11 @@
         "php": ">=8.4",
         "rapira/http": "^0.1.9",
         "rapira/opentelemetry": "^0.1.1",
+        "rapira/revolt": "^0.1.0",
         "rapira/testing": "^0.1.12"
     },
     "require-dev": {
+        "amphp/amp": "^3.1",
         "bamarni/composer-bin-plugin": "^1.8",
         "buggregator/trap": "^1.16.1",
         "httpsoft/http-message": "^1.1.6",
@@ -54,6 +56,7 @@
                 "versions": {
                     "rapira/http": "0.1.x-dev",
                     "rapira/opentelemetry": "0.1.x-dev",
+                    "rapira/revolt": "0.1.x-dev",
                     "rapira/testing": "0.1.x-dev"
                 }
             }
@@ -64,6 +67,7 @@
             "Rapira\\Sdk\\Tests\\": [
                 "packages/http/tests",
                 "packages/opentelemetry/tests",
+                "packages/revolt/tests",
                 "packages/testing/tests"
             ]
         }
@@ -100,6 +104,6 @@
         "test": [
             "testo"
         ],
-        "test:unit": "vendor/bin/testo --suite=\"Http: Unit\" --suite=\"OpenTelemetry: Unit\""
+        "test:unit": "vendor/bin/testo --suite=\"Http: Unit\" --suite=\"OpenTelemetry: Unit\" --suite=\"Revolt: Unit\""
     }
 }

@@ -16,6 +16,7 @@
     <projectFiles>
         <directory name="packages/http/src"/>
         <directory name="packages/opentelemetry/src"/>
+        <directory name="packages/revolt/src"/>
         <directory name="packages/testing/src"/>
         <ignoreFiles>
             <directory name="vendor"/>

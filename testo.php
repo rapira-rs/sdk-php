@@ -10,12 +10,14 @@ return new ApplicationConfig(
     src: new FinderConfig([
         'packages/http/src',
         'packages/opentelemetry/src',
+        'packages/revolt/src',
         'packages/testing/src',
     ]),
     // Each package contributes its own suites; the root run aggregates them.
     suites: \array_merge(
         require __DIR__ . '/packages/http/tests/suites.php',
         require __DIR__ . '/packages/opentelemetry/tests/suites.php',
+        require __DIR__ . '/packages/revolt/tests/suites.php',
         require __DIR__ . '/packages/testing/tests/suites.php',
     ),
 );

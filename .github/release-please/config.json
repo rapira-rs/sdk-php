@@ -17,6 +17,12 @@
             "include-component-in-tag": true,
             "changelog-path": "CHANGELOG.md"
         },
+        "packages/revolt": {
+            "package-name": "rapira/revolt",
+            "component": "revolt",
+            "include-component-in-tag": true,
+            "changelog-path": "CHANGELOG.md"
+        },
         "packages/testing": {
             "package-name": "rapira/testing",
             "component": "testing",
